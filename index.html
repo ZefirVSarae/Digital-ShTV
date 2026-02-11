@@ -3,9 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Телеканал ШТВ</title>
+    <title>Тест вещания ШТВ</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        @font-face {
+            font-family: 'CustomTimes';
+            src: url('https://www.dropbox.com/scl/fi/fo2na52i928nvn0njzn7r/ofont.ru_Times-New-Roman.ttf?rlkey=f1yrzdzztqnnbnpm9lmszgvu7&st=ww17g4ke&dl=1');
+        }
+
         body, html {
             margin: 0;
             padding: 0;
@@ -13,112 +18,24 @@
             height: 100%;
             overflow: hidden;
             background-color: #000;
-            font-family: sans-serif;
-            user-select: none;
-        }
-
-        #tv-content {
-            position: fixed;
-            inset: 0;
+            font-family: 'CustomTimes', serif;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #000;
-            z-index: 10;
         }
 
-        .aspect-16-9 {
+        /* Контейнер 16:9 */
+        .tv-screen {
             position: relative;
             width: 100vw;
             height: 56.25vw;
             max-height: 100vh;
             max-width: 177.78vh;
-            background: #000;
-            overflow: hidden; 
-        }
-
-        /* Загрузочный экран */
-        #loading-overlay {
-            position: absolute;
-            inset: 0;
-            background: #000;
-            z-index: 200;
+            background-color: #00ced1; /* Бирюзовый цвет */
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-        }
-
-        .loader-spinner {
-            width: 60px;
-            height: 60px;
-            border: 4px solid rgba(255,255,255,0.05);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        /* Надпись включите звук */
-        .sound-prompt {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            color: #fff;
-            font-weight: bold;
-            font-size: 24px;
-            text-transform: uppercase;
-            letter-spacing: 4px;
-            text-shadow: 0 0 20px rgba(255,255,255,0.5);
-            animation: pulse-text 1.5s infinite;
-            pointer-events: none;
-            z-index: 160;
-            display: none;
-        }
-
-        @keyframes pulse-text {
-            0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(0.95); }
-            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
-        }
-
-        .click-hint {
-            margin-top: 20px;
-            color: rgba(255,255,255,0.5);
-            font-size: 12px;
-            letter-spacing: 1px;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* Блокировщик интерфейса (появляется с задержкой) */
-        #ui-blocker {
-            position: absolute;
-            inset: 0;
-            z-index: 95;
-            background: transparent;
-            display: none; /* Сначала скрыт */
-            cursor: none;
-        }
-
-        #player-wrapper {
-            position: absolute;
-            top: -2.5%;
-            left: -2.5%;
-            width: 105%;
-            height: 105%;
-            z-index: 5;
-            opacity: 0;
-            transition: opacity 2s ease;
-        }
-
-        #video-iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
+            justify-content: space-between;
         }
 
         .logo {
@@ -127,126 +44,91 @@
             right: 5%;
             width: 12%;
             z-index: 105;
-            opacity: 0;
-            transition: opacity 2s ease;
+            opacity: 0.8;
             pointer-events: none;
         }
 
-        .hidden-screen {
-            opacity: 0 !important;
-            pointer-events: none !important;
+        .styled-text {
+            position: relative;
+            z-index: 10;
+            /* Градиент: красный, зеленый, небесно-голубой, желтый */
+            background: linear-gradient(to right, #ff0000, #00ff00, #0088ff, #ffff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            
+            /* Белая обводка */
+            filter: drop-shadow(2px 0 0 white) drop-shadow(-2px 0 0 white) drop-shadow(0 2px 0 white) drop-shadow(0 -2px 0 white);
+            
+            font-weight: 900;
+            line-height: 1.0;
+            text-transform: uppercase;
+        }
+
+        .top-text {
+            font-size: 3.2vw;
+            width: 60%; 
+            margin-top: 5%;
+            margin-left: 5%;
+            text-align: left;
+            /* Сжат по X (горизонтали), чтобы казаться выше */
+            transform: scaleX(0.75); 
+            transform-origin: top left;
+        }
+
+        .bottom-text-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 5%;
+        }
+
+        .bottom-text {
+            font-size: 10vw;
+            transform: scaleX(0.7);
+            transform-origin: center;
+            text-align: center;
         }
     </style>
 </head>
-<body onclick="startBroadcast()">
+<body>
 
-    <div id="tv-content">
-        <div class="aspect-16-9">
-            <!-- Начальный лоадер -->
-            <div id="loading-overlay">
-                <div class="loader-spinner"></div>
-                <div class="click-hint">Нажми на экран для запуска ТВ</div>
-            </div>
+    <div class="tv-screen">
+        <!-- Логотип справа -->
+        <img id="tv-logo" src="https://www.dropbox.com/scl/fi/10hwjbuo2qkhz0q0m1lb8/IMG_20260210_231049_448.PNG?rlkey=6lp9tdwyzwv99eqvjc0034zhg&st=vud8ruet&dl=1" alt="ШТВ" class="logo">
 
-            <!-- Надпись во время первых секунд эфира -->
-            <div id="sound-alert" class="sound-prompt">ВКЛЮЧИТЕ ЗВУК!</div>
-            
-            <!-- Блокировщик кликов (включается через 3 сек) -->
-            <div id="ui-blocker"></div>
-
-            <img id="tv-logo" src="https://www.dropbox.com/scl/fi/10hwjbuo2qkhz0q0m1lb8/IMG_20260210_231049_448.PNG?rlkey=6lp9tdwyzwv99eqvjc0034zhg&st=vud8ruet&dl=1" alt="ШТВ" class="logo">
-            
-            <div id="player-wrapper">
-                <iframe id="video-iframe" src="" allow="autoplay; encrypted-media; fullscreen;" allowfullscreen></iframe>
+        <!-- Верхний текст слева -->
+        <div class="styled-text top-text">
+            Тестирование одинакового вещания.<br>
+            Снизу слова. У каждого устройства слова одинаковые (надо для синхронизации вещания)
+        </div>
+        
+        <!-- Нижнее слово по центру -->
+        <div class="bottom-text-wrapper">
+            <div id="word-display" class="styled-text bottom-text">
+                ЗАГРУЗКА
             </div>
         </div>
     </div>
 
     <script>
-        const playlist = [
-            { url: "https://vk.com/video_ext.php?oid=-21665793&id=456242613", duration: 660 },
-            { url: "https://vk.com/video_ext.php?oid=-24806617&id=456243714", duration: 1200 },
-            { url: "https://vk.com/video_ext.php?oid=-40367885&id=456244302", duration: 1300 },
-            { url: "https://vk.com/video_ext.php?oid=-22277933&id=456241364", duration: 600 },
-            { url: "https://vk.com/video_ext.php?oid=-231700561&id=456239058", duration: 700 },
-            { url: "https://vk.com/video_ext.php?oid=-21665793&id=456243079", duration: 600 },
-            { url: "https://vk.com/video_ext.php?oid=-147607692&id=456250424", duration: 1500 },
-            { url: "https://vk.com/video_ext.php?oid=27102126&id=456239379", duration: 1200 },
-            { url: "https://vk.com/video_ext.php?oid=-21665793&id=456242979", duration: 600 },
-            { url: "https://vk.com/video_ext.php?oid=-21665793&id=456243064", duration: 600 }
+        const words = [
+            "АБРИКОС", "БУБЛИК", "ВАРЕНЬЕ", "ГИТАРА", "ДРАКОН", 
+            "ЕЖЕВИКА", "ЖИРАФ", "ЗИГЗАГ", "ИРИСКА", "ЙОГУРТ", 
+            "КАКТУС", "ЛИМОН", "МАГНИТ", "НОСОРОГ", "ОБЛАКО", 
+            "ПАЛЬМА", "РАДУГА", "СОЛНЦЕ", "ТУМАН", "УЛЫБКА",
+            "ФОНАРЬ", "ХАМЕЛЕОН", "ЦВЕТОК", "ЧАЙНИК", "ШЛЯПА"
         ];
 
-        let broadcastStarted = false;
-
-        function getLiveBroadcast() {
-            const now = Math.floor(Date.now() / 1000);
-            const totalCycleDuration = playlist.reduce((acc, video) => acc + video.duration, 0);
-            const timeInCycle = now % totalCycleDuration;
-            
-            let accumulatedTime = 0;
-            for (let i = 0; i < playlist.length; i++) {
-                if (timeInCycle < accumulatedTime + playlist[i].duration) {
-                    return {
-                        index: i,
-                        startTime: timeInCycle - accumulatedTime
-                    };
-                }
-                accumulatedTime += playlist[i].duration;
-            }
-            return { index: 0, startTime: 0 };
+        function updateSyncWord() {
+            const display = document.getElementById('word-display');
+            const now = Date.now();
+            const timeSlot = Math.floor(now / 5000);
+            const wordIndex = timeSlot % words.length;
+            display.innerText = words[wordIndex];
         }
 
-        function startBroadcast() {
-            if (broadcastStarted) return;
-            broadcastStarted = true;
-
-            const iframe = document.getElementById('video-iframe');
-            const loader = document.getElementById('loading-overlay');
-            const playerWrap = document.getElementById('player-wrapper');
-            const logo = document.getElementById('tv-logo');
-            const soundAlert = document.getElementById('sound-alert');
-            const blocker = document.getElementById('ui-blocker');
-            const live = getLiveBroadcast();
-
-            // Команды для API
-            const sendCmd = (func, args = []) => {
-                iframe.contentWindow.postMessage(JSON.stringify({event: "command", func: func, args: args}), "*");
-            };
-
-            sendCmd("unmute");
-            sendCmd("playVideo");
-            sendCmd("setVolume", [100]);
-            sendCmd("seekTo", [live.startTime, true]);
-
-            // Показываем эфир и надпись про звук
-            loader.classList.add('hidden-screen');
-            playerWrap.style.opacity = '1';
-            logo.style.opacity = '0.9';
-            soundAlert.style.display = 'block';
-
-            // Через 3 секунды включаем блокировщик и убираем надпись
-            setTimeout(() => {
-                blocker.style.display = 'block';
-                soundAlert.style.display = 'none';
-                document.body.style.cursor = 'none';
-            }, 3000);
-
-            // Повторная активация звука (страховка)
-            setInterval(() => sendCmd("unmute"), 4000);
-        }
-
-        function initTV() {
-            const live = getLiveBroadcast();
-            const video = playlist[live.index];
-            const iframe = document.getElementById('video-iframe');
-            
-            const finalUrl = `${video.url}&hd=2&autoplay=1&js_api=1&start=${Math.floor(live.startTime)}`;
-            iframe.src = finalUrl;
-        }
-
-        window.onload = initTV;
+        updateSyncWord();
+        setInterval(updateSyncWord, 500); 
     </script>
 </body>
 </html>
-
-  
